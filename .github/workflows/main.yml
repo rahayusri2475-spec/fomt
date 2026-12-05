@@ -1,4 +1,3 @@
-
 name: Build Harvest Moon FOMT GBA
 
 on:
@@ -7,33 +6,30 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
-
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
+      - name: Check base ROM
+        run: |
+          if [ ! -f baserom.gba ]; then
+            echo "baserom.gba is missing"
+            exit 1
+          fi
 
       - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential git make gcc-arm-none-eabi binutils-arm-none-eabi
 
-      - name: Check base ROM
-        run: |
-          if [ ! -f baserom.gba ]; then
-            echo "::error::baserom.gba is missing"
-            exit 1
-          fi
-
       - name: Install GBA compiler
         run: bash tools/install_agbcp.sh
 
-      - name: Build GBA ROM
+      - name: Build ROM
         run: make -j2 fomt.gba
 
-      - name: Upload GBA ROM
+      - name: Upload ROM
         uses: actions/upload-artifact@v4
         with:
           name: Harvest-Moon-FOMT-GBA
           path: fomt.gba
-          if-no-files-found: error
-          
